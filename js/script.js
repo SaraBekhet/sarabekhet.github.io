@@ -1,79 +1,128 @@
-document.addEventListener('DOMContentLoaded', function() {
-    
-    const navbar = document.querySelector('.navbar');
-    
-    window.addEventListener('scroll', function() {
-        if (window.scrollY > 50) {
-            navbar.classList.add('navbar-scrolled');
+document.addEventListener("DOMContentLoaded", function () {
+  // Navbar scroll effect
+  const navbar = document.querySelector(".navbar");
+
+  if (navbar) {
+    window.addEventListener("scroll", function () {
+      navbar.classList.toggle("navbar-scrolled", window.scrollY > 50);
+    });
+  }
+
+  // Mobile navbar
+  const navLinks = document.querySelectorAll(".nav-link");
+  const navbarCollapse = document.querySelector(".navbar-collapse");
+  const navbarToggler = document.querySelector(".navbar-toggler");
+
+  navLinks.forEach((link) => {
+    link.addEventListener("click", () => {
+      if (
+        navbarCollapse &&
+        navbarCollapse.classList.contains("show") &&
+        typeof bootstrap !== "undefined"
+      ) {
+        bootstrap.Collapse.getOrCreateInstance(navbarCollapse).hide();
+      }
+    });
+  });
+
+  // Navbar accessibility
+  if (navbarToggler && navbarCollapse) {
+    navbarCollapse.addEventListener("shown.bs.collapse", () => {
+      navbarToggler.setAttribute("aria-expanded", "true");
+    });
+
+    navbarCollapse.addEventListener("hidden.bs.collapse", () => {
+      navbarToggler.setAttribute("aria-expanded", "false");
+    });
+  }
+
+  // Typing effect
+  const typingText = document.querySelector('.typing-text');
+
+if (typingText) {
+    const roles = [
+        'Frontend Web Developer',
+        'Web Designer',
+        'Freelancer'
+    ];
+
+    let roleIndex = 0;
+    let characterIndex = 0;
+    let isDeleting = false;
+
+    function typeRole() {
+        const currentRole = roles[roleIndex];
+
+        if (isDeleting) {
+            characterIndex--;
         } else {
-            navbar.classList.remove('navbar-scrolled');
-        }
-    });
-
-    const navLinks = document.querySelectorAll('.nav-link');
-    const navbarCollapse = document.querySelector('.navbar-collapse');
-    
-    navLinks.forEach(link => {
-        link.addEventListener('click', () => {
-            if (navbarCollapse.classList.contains('show')) {
-                new bootstrap.Collapse(navbarCollapse).hide();
-            }
-        });
-    });
-
-    const textElement = document.querySelector('.typing-text');
-    if (textElement) {
-        const textArray = ["Frontend Web Developer", "Web Designer", "Freelancer"];
-        let textArrayIndex = 0;
-        let charIndex = 0;
-        let isDeleting = false;
-
-        function type() {
-            const currentText = textArray[textArrayIndex];
-            
-            if (isDeleting) {
-                textElement.textContent = currentText.substring(0, charIndex - 1);
-                charIndex--;
-            } else {
-                textElement.textContent = currentText.substring(0, charIndex + 1);
-                charIndex++;
-            }
-
-            let typeSpeed = isDeleting ? 100 : 200;
-
-            if (!isDeleting && charIndex === currentText.length) {
-                isDeleting = true;
-                typeSpeed = 2000;
-            } else if (isDeleting && charIndex === 0) {
-                isDeleting = false;
-                textArrayIndex = (textArrayIndex + 1) % textArray.length;
-                typeSpeed = 500;
-            }
-
-            setTimeout(type, typeSpeed);
+            characterIndex++;
         }
 
-        type();
+        typingText.textContent = currentRole.substring(0, characterIndex);
+
+        let delay = isDeleting ? 50 : 100;
+
+        if (!isDeleting && characterIndex === currentRole.length) {
+            delay = 1800;
+            isDeleting = true;
+        } else if (isDeleting && characterIndex === 0) {
+            isDeleting = false;
+            roleIndex = (roleIndex + 1) % roles.length;
+            delay = 400;
+        }
+
+        setTimeout(typeRole, delay);
     }
 
-    const sections = document.querySelectorAll('section');
-    
-    window.addEventListener('scroll', () => {
-        let current = '';
-        
+    typeRole();
+}
+
+  // Active navigation
+ const sections = document.querySelectorAll('main section[id]');
+
+if (sections.length > 0) {
+    function updateActiveNavigation() {
+        const scrollPosition = window.scrollY + 150;
+        let currentSection = '';
+
         sections.forEach(section => {
-            const sectionTop = section.offsetTop;
-            const sectionHeight = section.clientHeight;
-            if (scrollY >= (sectionTop - 150)) {
-                current = section.getAttribute('id');
+            if (scrollPosition >= section.offsetTop) {
+                currentSection = section.id;
             }
         });
 
         navLinks.forEach(link => {
+            const targetId = link.getAttribute('href');
+
             link.classList.remove('active');
-            if (link.getAttribute('href').includes(current)) {
+            link.removeAttribute('aria-current');
+
+            if (
+                currentSection &&
+                (
+                    targetId === `#${currentSection}` ||
+                    (currentSection === 'home' && targetId === '#main-content')
+                )
+            ) {
                 link.classList.add('active');
+                link.setAttribute('aria-current', 'true');
             }
         });
+    }
+
+    window.addEventListener('scroll', updateActiveNavigation, {
+        passive: true
     });
+
+    updateActiveNavigation();
+}
+/* Pause non-essential animations when the page is hidden */
+document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+        document.documentElement.classList.add('page-hidden');
+    } else {
+        document.documentElement.classList.remove('page-hidden');
+    }
+});
 });
